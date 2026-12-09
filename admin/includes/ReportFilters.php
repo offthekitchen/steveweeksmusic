@@ -16,6 +16,7 @@ Date        Change
 2026-10-14	Vendor filter uses renderVendorDropDown (report mode)
 2026-10-15	Category/RevenueType filters use shared render methods (report mode)
 2026-10-15	Year filter uses renderYearDropDown (desc + current year by default)
+2026-12-09	Category report filter uses the same desktop/mobile row as Year
 **********************************************************************
 */
 
@@ -158,7 +159,14 @@ if($bVendorFilter == TRUE)
 // CATEGORY FILTER (shared renderCategoryDropDown in report mode)
 if($bCategoryFilter == TRUE)
 {
+	echo "<div class='row'>";
+	echo "<div class='col-xs-12 col-sm-2'>";
+	echo "CATEGORY:";
+	echo "</div>";
+	echo "<div class='col-xs-12 col-sm-10'>";
 	renderCategoryDropDown($_POST['selCategory'] ?? -1, 'report');
+	echo "</div>";
+	echo "</div>";
 }
 
 // REVENUE TYPE FILTER (shared renderRevenueTypeDropDown in report mode)
