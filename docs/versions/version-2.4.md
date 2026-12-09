@@ -4,7 +4,7 @@
 **Base:** main (after version 2.3)
 
 ## Summary
-A public Copyright page states ownership, how to ask permission, and that the works may not be used to train or operate AI systems. The footer links to that page. Public pages carry machine-readable no-AI tags, and known AI crawlers are turned away in robots.txt while ordinary search indexing stays allowed.
+A public Copyright page states ownership, how to ask permission, and that the works may not be used to train or operate AI systems. The footer links to that page. Public pages carry machine-readable no-AI tags, and known AI crawlers are turned away in robots.txt while ordinary search indexing stays allowed. The Product Report Category filter lines up with the other filters, and ALL on the top summary includes every matching revenue and expense.
 
 ## Changes
 
@@ -18,7 +18,15 @@ A public Copyright page states ownership, how to ask permission, and that the wo
   - Why: Visitors and compliant crawlers need one clear reservation of Steve Weeks Music's works, including a ban on AI training and voice or style cloning, while performance schedules remain available to ordinary search engines.
 
 ### Bugfixes
+- **product-report-filters** (version2.4-bugfix-product-report-filters): Product Report Category layout and ALL totals.
+  - What was wrong:
+    - The Category label and dropdown always stacked, including on desktop, while Year and Product sat side by side and stacked only on a phone.
+    - Choosing ALL for Category sent `-1` into the top Expenses query, so expenses showed `$0.00` while revenue still showed.
+    - Choosing ALL for Product sent `0` into the top Revenue and Expenses queries, which means “no product.” The headline matched only the NO PRODUCT row and disagreed with Product Data, Yearly Summary, and the maintenance links.
+  - What fixed it:
+    - The Category filter uses the same desktop and phone row as Year and Product. Maintenance category dropdowns still print their own label.
+    - The top Revenue and Expenses summary applies Year, Category, or Product only when the selected value is greater than 0, the same rule Product Data and Yearly Summary already used.
 
 ## Test notes
-- Pages to check: Copyright (`copyright.php`), Home (`index.php`), Schedule (`schedule.php`), Contact (`contact.php`), `robots.txt`
-- Special setup steps: None. Confirm the Copyright page shows the current year and the AI paragraph word for word. Confirm the footer paragraph is unchanged and its Copyright link opens the new page. View source on a public page and confirm `noai`, `noimageai`, and `tdm-reservation`. Confirm `robots.txt` still lists the sitemap and `Disallow: /PressKit/` for general crawlers, and `Disallow: /` for each AI crawler above.
+- Pages to check: Copyright (`copyright.php`), Home (`index.php`), Schedule (`schedule.php`), Contact (`contact.php`), `robots.txt`, Product Report (`admin/ProductReport.php`)
+- Special setup steps: None. Confirm the Copyright page shows the current year and the AI paragraph word for word. Confirm the footer paragraph is unchanged and its Copyright link opens the new page. View source on a public page and confirm `noai`, `noimageai`, and `tdm-reservation`. Confirm `robots.txt` still lists the sitemap and `Disallow: /PressKit/` for general crawlers, and `Disallow: /` for each AI crawler above. On the Product Report, confirm Category sits beside its label on desktop and stacks on a phone. With Product “Found It!”, Year ALL, and Category ALL, expenses are greater than `$0.00`. With Category “Colorado Sessions”, Year ALL, and Product ALL, the top totals match Product Data and Yearly Summary, not only the NO PRODUCT row.

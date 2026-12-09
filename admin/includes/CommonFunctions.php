@@ -23,6 +23,7 @@ Date        Change
 2026-10-14	renderVendorDropDown modes: entry, edit, report (ACTIVE filter)
 2026-10-15	Category/TaxCategory/RevenueType ACTIVE dropdown modes
 2026-10-15	Added renderYearDropDown (order + default); CD ALL vs SINGLES select fix
+2026-12-09	Report-mode category dropdown leaves the label to the filter row
 *******************************************************************
 */	
 ?>
@@ -274,7 +275,9 @@ function renderCategoryDropDown($nCategoryID, $mode = 'entry')
 		$categories = $categoryRepo->find($criteria);
 	}
 
-	echo "CATEGORY:\n";
+	if ($mode !== 'report') {
+		echo "CATEGORY:\n";
+	}
 	echo "<SELECT NAME=\"selCategory\" ID=\"selCategory\">\n";
 
 	if ($mode === 'entry' || $mode === 'report') {

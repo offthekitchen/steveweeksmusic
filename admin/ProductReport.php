@@ -11,6 +11,7 @@ Date        Change
 2020-03-14	Added logic to for revenues and expenses with no product
 2021-08-30	Updated for PHP 8
 2026-07-30	Migrated to new Datalayer repositories
+2026-12-09	Top summary treats Year, Category, and Product ALL as no filter
 *******************************************************************
 */	
 
@@ -315,7 +316,7 @@ if (isset($_POST["btnGenerate"]))
 						$sQueryString = "{$sBaseQueryString}&REVENUE_TYPE_ID={$oRevenueType->id}";
 
 						$aRevenueCriteria = ['revenueTypeId' => $oRevenueType->id];
-						if (($_POST['selProduct'] ?? null) !== null && $_POST['selProduct'] !== '') {
+						if (($_POST['selProduct'] ?? 0) > 0) {
 							$aRevenueCriteria['productId'] = (int) $_POST['selProduct'];
 						}
 						if (($_POST['selYear'] ?? 0) > 0) {
@@ -378,13 +379,13 @@ if (isset($_POST["btnGenerate"]))
 					$sQueryString = "{$sBaseQueryString}&TAX_CATEGORY_ID={$oTaxCategory->id}";
 
 					$aExpenseCriteria = ['taxCategoryId' => $oTaxCategory->id];
-					if (($_POST['selProduct'] ?? null) !== null && $_POST['selProduct'] !== '') {
+					if (($_POST['selProduct'] ?? 0) > 0) {
 						$aExpenseCriteria['productId'] = (int) $_POST['selProduct'];
 					}
-					if (!empty($_POST['selYear'])) {
+					if (($_POST['selYear'] ?? 0) > 0) {
 						$aExpenseCriteria['expenseYear'] = (int) $_POST['selYear'];
 					}
-					if (!empty($_POST['selCategory'])) {
+					if (($_POST['selCategory'] ?? 0) > 0) {
 						$aExpenseCriteria['categoryIds'] = [(int) $_POST['selCategory']];
 					}
 
