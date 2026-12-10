@@ -24,6 +24,7 @@ Date        Change
 2026-10-15	Category/TaxCategory/RevenueType ACTIVE dropdown modes
 2026-10-15	Added renderYearDropDown (order + default); CD ALL vs SINGLES select fix
 2026-12-09	Report-mode category dropdown leaves the label to the filter row
+2026-12-10	Product NONE stays selected when the posted value is "0"
 *******************************************************************
 */	
 ?>
@@ -115,7 +116,7 @@ function renderProductDropDown($nProductID)
 	echo "<SELECT NAME=\"selProduct\" ID=\"selProduct\">\n";
 	echo "<OPTION VALUE=\"\">ALL</OPTION>\n";
 	echo "<OPTION VALUE=\"0\" ";
-	if ($nProductID === 0){
+	if ($nProductID === 0 || $nProductID === '0'){
 		echo "SELECTED ";
 	}
 	echo ">NONE</OPTION>\n";

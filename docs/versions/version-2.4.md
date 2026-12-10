@@ -4,7 +4,7 @@
 **Base:** main (after version 2.3)
 
 ## Summary
-A public Copyright page states ownership, how to ask permission, and that the works may not be used to train or operate AI systems. The footer links to that page. Public pages carry machine-readable no-AI tags, and known AI crawlers are turned away in robots.txt while ordinary search indexing stays allowed. Artist revenue and expense links from the Artist Report open maintenance lists that total the same dollars as the report.
+A public Copyright page states ownership, how to ask permission, and that the works may not be used to train or operate AI systems. The footer links to that page. Public pages carry machine-readable no-AI tags, and known AI crawlers are turned away in robots.txt while ordinary search indexing stays allowed. Artist revenue and expense links from the Artist Report open maintenance lists that total the same dollars as the report. Expense Maintenance opens Product on ALL, so an artist-only search returns every product for that artist.
 
 ## Changes
 
@@ -26,6 +26,9 @@ A public Copyright page states ownership, how to ask permission, and that the wo
     - A blank or whitespace-only description is no longer a revenue search filter. Saving a blank description is unchanged.
     - Expense search accepts `ARTIST_ID`, shows an Artist dropdown on the add/search form, and keeps an expense only when its product belongs to that artist. The Artist Report expense total uses the same search.
     - The shared expense search lives in offthekitchen `ExpenseRepository.php` on `version1.5-bugfix-artist-expense-filter`.
+- **expense-artist-search** (version2.4-bugfix-expense-artist-search): An artist-only expense search returns every product for that artist.
+  - What was wrong: Expense Maintenance opened Product on NONE. NONE means “no product,” and an artist match requires a product, so choosing only an artist returned no rows. Choosing that artist and one product did return rows. Revenue Maintenance already opened Product on ALL.
+  - What fixed it: A fresh Expense Maintenance form leaves Product on ALL. After a search that posts NONE (`0`), that option stays selected. Search rules are unchanged: an empty product does not filter, and `0` still means expenses with no product.
 
 ## Test notes
 - Pages to check: Copyright (`copyright.php`), Home (`index.php`), Schedule (`schedule.php`), Contact (`contact.php`), `robots.txt`
@@ -41,5 +44,6 @@ A public Copyright page states ownership, how to ask permission, and that the wo
     - The top Revenue and Expenses summary applies Year, Category, or Product only when the selected value is greater than 0, the same rule Product Data and Yearly Summary already used.
 
 ## Test notes
-- Pages to check: Copyright (`copyright.php`), Home (`index.php`), Schedule (`schedule.php`), Contact (`contact.php`), `robots.txt`, Product Report (`admin/ProductReport.php`)
+- Pages to check: Copyright (`copyright.php`), Home (`index.php`), Schedule (`schedule.php`), Contact (`contact.php`), `robots.txt`, Product Report (`admin/ProductReport.php`), Expense Maintenance (`admin/ExpenseMaintenance.php`), Revenue Maintenance (`admin/RevenueMaintenance.php`)
+- Expense artist search: On Expense Maintenance, Product shows ALL before a search. The Travel Bugs alone returns expenses for every product of that artist, including Found It!. That artist plus Found It! returns only that product. Product NONE with no artist returns only expenses with no product, and NONE stays selected. A vendor with Product left on ALL includes expenses that have a product. Revenue Maintenance still opens Product on ALL, and an artist-only revenue search still returns that artist’s revenues.
 - Special setup steps: None. Confirm the Copyright page shows the current year and the AI paragraph word for word. Confirm the footer paragraph is unchanged and its Copyright link opens the new page. View source on a public page and confirm `noai`, `noimageai`, and `tdm-reservation`. Confirm `robots.txt` still lists the sitemap and `Disallow: /PressKit/` for general crawlers, and `Disallow: /` for each AI crawler above. On the Product Report, confirm Category sits beside its label on desktop and stacks on a phone. With Product “Found It!”, Year ALL, and Category ALL, expenses are greater than `$0.00`. With Category “Colorado Sessions”, Year ALL, and Product ALL, the top totals match Product Data and Yearly Summary, not only the NO PRODUCT row.
