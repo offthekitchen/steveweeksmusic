@@ -20,6 +20,7 @@ Date        Change
 2026-07-30	Migrated to new Datalayer Expense repository
 2026-10-14	Vendor ACTIVE dropdown modes; ALL/NONE search and add rules
 2026-10-15	Tax category ACTIVE modes; category checkbox active filter
+2026-12-10	Filter by artist through the expense product
 *******************************************************************
 */
 
@@ -100,6 +101,16 @@ include(ADMIN_INCLUDE_DIR . "/AdminHead-Responsive.php");
 			if (!isset($_REQUEST['ACTION']) || $_REQUEST['ACTION'] != "ADD_EXPENSE") {
 				$_POST['btnSearch'] = "Search";
 			}
+		}
+
+		// Expenses belong to a product, and the product belongs to an artist.
+		if (isset($_REQUEST['ARTIST_ID']) && $_REQUEST['ARTIST_ID'] != "") {
+			$_POST['selArtist'] = $_REQUEST['ARTIST_ID'];
+			if (!isset($_REQUEST['ACTION']) || $_REQUEST['ACTION'] != "ADD_EXPENSE") {
+				$_POST['btnSearch'] = "Search";
+			}
+		} else {
+			$_POST['selArtist'] = $_POST['selArtist'] ?? 0;
 		}
 
 		//If a Tour ID is passed, go ahead and search expenses for that Tour
@@ -447,7 +458,7 @@ include(ADMIN_INCLUDE_DIR . "/AdminHeader-Responsive.php");
 
 			echo "<div class=\"row\">";
 			echo "	<div class='col-xs-12 col-sm-4 col-md-3'>Total</div>";
-			echo "	<div class='col-xs-12 col-sm-4 col-md-3'> \$ {$nExpenseAmountTotal}</div>";
+			echo "	<div class='col-xs-12 col-sm-4 col-md-3'> \$ " . number_format((float) $nExpenseAmountTotal, 2, '.', ',') . "</div>";
 			echo "	<div class='col-xs-12 col-sm-4 col-md-6'></div>";
 			echo "</div>";
 			?>
@@ -487,6 +498,13 @@ include(ADMIN_INCLUDE_DIR . "/AdminHeader-Responsive.php");
 						renderProductDropDown($_POST['selProduct'] ?? 0);
 						?>
 					</div>
+					<?php if ($form->nFormMode == FORM_MODE_SEARCH || $form->nFormMode == FORM_MODE_NEW) { ?>
+					<div class="col-xs-12">
+						<?php
+						renderArtistDropDown($_POST['selArtist'] ?? 0);
+						?>
+					</div>
+					<?php } ?>
 					<div class="col-xs-12">
 						<?php
 						$vendorDropdownMode = ($form->nFormMode == FORM_MODE_EDIT) ? 'edit' : 'entry';
@@ -649,6 +667,11 @@ function buildExpenseSearchCriteria(\Datalayer\Expense $expense, array $expenseC
 
 	if (array_key_exists('selProduct', $_POST)) {
 		$criteria['productId'] = $_POST['selProduct'];
+	}
+
+	$artistId = $_POST['selArtist'] ?? null;
+	if (!empty($artistId)) {
+		$criteria['artistId'] = (int) $artistId;
 	}
 
 	$selVendor = (int) ($_POST['selVendor'] ?? -1);

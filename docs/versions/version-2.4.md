@@ -4,7 +4,7 @@
 **Base:** main (after version 2.3)
 
 ## Summary
-A public Copyright page states ownership, how to ask permission, and that the works may not be used to train or operate AI systems. The footer links to that page. Public pages carry machine-readable no-AI tags, and known AI crawlers are turned away in robots.txt while ordinary search indexing stays allowed. The Product Report Category filter lines up with the other filters, and ALL on the top summary includes every matching revenue and expense.
+A public Copyright page states ownership, how to ask permission, and that the works may not be used to train or operate AI systems. The footer links to that page. Public pages carry machine-readable no-AI tags, and known AI crawlers are turned away in robots.txt while ordinary search indexing stays allowed. Artist revenue and expense links from the Artist Report open maintenance lists that total the same dollars as the report.
 
 ## Changes
 
@@ -18,6 +18,19 @@ A public Copyright page states ownership, how to ask permission, and that the wo
   - Why: Visitors and compliant crawlers need one clear reservation of Steve Weeks Music's works, including a ban on AI training and voice or style cloning, while performance schedules remain available to ordinary search engines.
 
 ### Bugfixes
+- **artist-expense-filter** (version2.4-bugfix-artist-expense-filter): Artist filters and revenue search totals match the Artist Report. Depends on offthekitchen `version1.5-bugfix-artist-expense-filter`.
+  - What was wrong:
+    - Revenue Maintenance turned a blank description into a single space and then searched for descriptions that contain a space. One-word descriptions were left out, so The Travel Bugs 2026 revenue showed $385.63 instead of $417.10.
+    - Expense Maintenance ignored `ARTIST_ID`. Expenses are tied to a product, and the product is tied to an artist, so the artist link listed every expense for the year.
+  - What fixed it:
+    - A blank or whitespace-only description is no longer a revenue search filter. Saving a blank description is unchanged.
+    - Expense search accepts `ARTIST_ID`, shows an Artist dropdown on the add/search form, and keeps an expense only when its product belongs to that artist. The Artist Report expense total uses the same search.
+    - The shared expense search lives in offthekitchen `ExpenseRepository.php` on `version1.5-bugfix-artist-expense-filter`.
+
+## Test notes
+- Pages to check: Copyright (`copyright.php`), Home (`index.php`), Schedule (`schedule.php`), Contact (`contact.php`), `robots.txt`
+- Special setup steps: None. Confirm the Copyright page shows the current year and the AI paragraph word for word. Confirm the footer paragraph is unchanged and its Copyright link opens the new page. View source on a public page and confirm `noai`, `noimageai`, and `tdm-reservation`. Confirm `robots.txt` still lists the sitemap and `Disallow: /PressKit/` for general crawlers, and `Disallow: /` for each AI crawler above.
+- Artist finance pages to check: Revenue Maintenance, Expense Maintenance, and the Artist Report for The Travel Bugs in 2026 (`ARTIST_ID=2`, `YEAR=2026`). Revenue total $417.10, including ADJUSTED ($1.47) and F ($30.00). Expense total $24.67 (two rows). Expense search with artist set to all still returns the full 2026 list. Deploy the offthekitchen `version1.5-bugfix-artist-expense-filter` expense search with this site change.
 - **product-report-filters** (version2.4-bugfix-product-report-filters): Product Report Category layout and ALL totals.
   - What was wrong:
     - The Category label and dropdown always stacked, including on desktop, while Year and Product sat side by side and stacked only on a phone.
