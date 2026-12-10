@@ -21,6 +21,7 @@ Date        Change
 2026-10-14	Vendor ACTIVE dropdown modes; ALL/NONE search and add rules
 2026-10-15	Tax category ACTIVE modes; category checkbox active filter
 2026-12-10	Filter by artist through the expense product
+2026-12-10	Default Product search to ALL so an artist-only search includes every product
 *******************************************************************
 */
 
@@ -495,7 +496,7 @@ include(ADMIN_INCLUDE_DIR . "/AdminHeader-Responsive.php");
 					</div>
 					<div class="col-xs-12">
 						<?php
-						renderProductDropDown($_POST['selProduct'] ?? 0);
+						renderProductDropDown($_POST['selProduct'] ?? null);
 						?>
 					</div>
 					<?php if ($form->nFormMode == FORM_MODE_SEARCH || $form->nFormMode == FORM_MODE_NEW) { ?>
