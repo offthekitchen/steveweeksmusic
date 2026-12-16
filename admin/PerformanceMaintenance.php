@@ -247,7 +247,7 @@ $sPageName = "Performance Maintenance";
 					// *************
 					else if (isset($_POST["btnCopy"])) {
 						$_POST['hdnPerformanceID'] = NULL;
-						$_POST['BookedDate'] = "0000-00-00";
+						$_POST['BookedDate'] = '';
 
 						$form->sMessage = "Search for records or Add new record";
 						$form->nMessageType = MESSAGE_TYPE_INFO;
@@ -520,8 +520,11 @@ $sPageName = "Performance Maintenance";
 							<div class="col-xs-12 col-md-2">
 								BOOKED DATE:<br />
 								<?php
-								renderDatePicker("BookedDate", $thisPerformance->bookedDate ?? $_POST['BookedDate'] ?? '');
-
+								$bookedDate = $thisPerformance->bookedDate ?? $_POST['BookedDate'] ?? '';
+								if (!($bookedDate > '0000-00-00')) {
+									$bookedDate = '';
+								}
+								renderDatePicker("BookedDate", $bookedDate);
 								?>
 							</div>
 							<div class="col-xs-12 col-md-10">
@@ -735,7 +738,11 @@ $sPageName = "Performance Maintenance";
 			$_POST['txtContactEmail'] = htmlentities($oPerformance->contactEmail ?? '', ENT_QUOTES);
 			$_POST['txtContactPhone'] = htmlentities($oPerformance->contactPhone ?? '', ENT_QUOTES);
 			$_POST['txtBookedAmount'] = htmlentities((string) ($oPerformance->bookedAmount ?? '0'), ENT_QUOTES);
-			$_POST['BookedDate'] = htmlentities($oPerformance->bookedDate ?? '0000-00-00', ENT_QUOTES);
+			$bookedDate = $oPerformance->bookedDate ?? '';
+			if (!($bookedDate > '0000-00-00')) {
+				$bookedDate = '';
+			}
+			$_POST['BookedDate'] = htmlentities($bookedDate, ENT_QUOTES);
 			$_POST['txtNotes'] = htmlentities($oPerformance->notes ?? "", ENT_QUOTES);
 			$_POST['selContract'] = htmlentities($oPerformance->contract ?? "", ENT_QUOTES);
 			$_POST['selAirfare'] = htmlentities($oPerformance->airfare ?? "", ENT_QUOTES);
