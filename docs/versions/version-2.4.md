@@ -4,7 +4,7 @@
 **Base:** main (after version 2.3)
 
 ## Summary
-A public Copyright page states ownership, how to ask permission, and that the works may not be used to train or operate AI systems. The footer links to that page. Public pages carry machine-readable no-AI tags, and known AI crawlers are turned away in robots.txt while ordinary search indexing stays allowed. Artist revenue and expense links from the Artist Report open maintenance lists that total the same dollars as the report. Expense Maintenance opens Product on ALL, so an artist-only search returns every product for that artist.
+A public Copyright page states ownership, how to ask permission, and that the works may not be used to train or operate AI systems. The footer links to that page. Public pages carry machine-readable no-AI tags, and known AI crawlers are turned away in robots.txt while ordinary search indexing stays allowed. Artist revenue and expense links from the Artist Report open maintenance lists that total the same dollars as the report. Expense Maintenance opens Product on ALL, so an artist-only search returns every product for that artist. Review Maintenance can associate an optional product with a review and search by that product.
 
 ## Changes
 
@@ -16,6 +16,12 @@ A public Copyright page states ownership, how to ask permission, and that the wo
     - The shared public header adds `noai`, `noimageai`, and `tdm-reservation` meta tags.
     - `robots.txt` still allows general crawlers except `/PressKit/`, and disallows GPTBot, ChatGPT-User, OAI-SearchBot, Google-Extended, Google-CloudVertexBot, ClaudeBot, anthropic-ai, CCBot, FacebookBot, Meta-ExternalAgent, Applebot-Extended, Bytespider, Amazonbot, PerplexityBot, cohere-ai, Diffbot, and ImagesiftBot.
   - Why: Visitors and compliant crawlers need one clear reservation of Steve Weeks Music's works, including a ban on AI training and voice or style cloning, while performance schedules remain available to ordinary search engines.
+- **review-product-id** (version2.4-feature-review-product-id): Review Maintenance can store and search an optional product on a review. Depends on offthekitchen `version1.6-feature-review-product-id`.
+  - What changed:
+    - Review Maintenance shows a Product dropdown after Song, using the same ALL/blank pattern as CD. A blank choice saves as no product. Choosing a product filters search, and Edit Product appears when a product is selected.
+    - The shared review datalayer reads and writes `REVIEW.PRODUCT_ID` and can filter by `productId`.
+    - Public Reviews, CD, and Song pages are unchanged. The Expense/Revenue Product dropdown is unchanged.
+  - Why: Reviews can already be tied to an artist, CD, or song. This adds the same optional link to a product so maintenance can record and find that association.
 
 ### Bugfixes
 - **artist-expense-filter** (version2.4-bugfix-artist-expense-filter): Artist filters and revenue search totals match the Artist Report. Depends on offthekitchen `version1.5-bugfix-artist-expense-filter`.
@@ -51,3 +57,4 @@ A public Copyright page states ownership, how to ask permission, and that the wo
 - Expense artist search: On Expense Maintenance, Product shows ALL before a search. The Travel Bugs alone returns expenses for every product of that artist, including Found It!. That artist plus Found It! returns only that product. Product NONE with no artist returns only expenses with no product, and NONE stays selected. A vendor with Product left on ALL includes expenses that have a product. Revenue Maintenance still opens Product on ALL, and an artist-only revenue search still returns that artist’s revenues.
 - Special setup steps: None. Confirm the Copyright page shows the current year and the AI paragraph word for word. Confirm the footer paragraph is unchanged and its Copyright link opens the new page. View source on a public page and confirm `noai`, `noimageai`, and `tdm-reservation`. Confirm `robots.txt` still lists the sitemap and `Disallow: /PressKit/` for general crawlers, and `Disallow: /` for each AI crawler above. On the Product Report, confirm Category sits beside its label on desktop and stacks on a phone. With Product “Found It!”, Year ALL, and Category ALL, expenses are greater than `$0.00`. With Category “Colorado Sessions”, Year ALL, and Product ALL, the top totals match Product Data and Yearly Summary, not only the NO PRODUCT row.
 - Booked Date: On Performance Maintenance, open a performance with no booked date (such as 404 or 886). The field is blank, and clicking it shows the current month. Open a performance with a booked date (such as 892, `2026-12-31`) and confirm that date still opens on its own month. With no performance loaded, and after Copy, Booked Date is blank and opens on the current month. Save with Booked Date left blank, reload, and confirm it is still blank.
+- Review product: On Review Maintenance, open review 1 and confirm Product shows Oddities. Search with Product Oddities and confirm that review is returned. Open a review with no product and confirm Product stays on ALL. Save a product, reload, then clear it and save again. Confirm Reviews, CD, and Song pages still load. Deploy offthekitchen `version1.6-feature-review-product-id` with this site change.

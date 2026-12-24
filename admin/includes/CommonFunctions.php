@@ -25,6 +25,7 @@ Date        Change
 2026-10-15	Added renderYearDropDown (order + default); CD ALL vs SINGLES select fix
 2026-12-09	Report-mode category dropdown leaves the label to the filter row
 2026-12-10	Product NONE stays selected when the posted value is "0"
+2026-12-24	Added optional CD-style Product dropdown for Review Maintenance
 *******************************************************************
 */	
 ?>
@@ -493,6 +494,38 @@ function renderCDDropDown($nCDID)
 	if ($nCDID > 0 )
 	{
 		echo "<A HREF='" . ADMIN_DIR . "/CDMaintenance.php?CD_ID={$nCDID}' class='secondaryLinkButton'>Edit CD</a>";
+	}
+}
+
+/*
+ ********************************************************************************
+ * renderReviewProductDropDown
+ * 
+ * This function renders an optional drop-down list of Products, using the
+ * same ALL/blank pattern as the CD dropdown.
+ ********************************************************************************
+*/
+function renderReviewProductDropDown($nProductID)
+{
+ 	echo "PRODUCT:\n"; 
+	echo "<SELECT NAME=\"selProduct\" ID=\"selProduct\">\n";
+	echo "<OPTION VALUE=\"\">ALL</OPTION>\n";
+	$productRepo = new \Datalayer\ProductRepository();
+	foreach ($productRepo->find() as $product)
+	{
+		echo "<OPTION VALUE=\"{$product->id}\" ";
+		if ($nProductID !== null && $nProductID !== '' && is_numeric($nProductID) && (int) $product->id === (int) $nProductID)
+		{
+			echo " SELECTED ";
+		}
+		echo ">{$product->name}</OPTION>";
+	}
+	
+	echo "</SELECT>";
+
+	if ($nProductID > 0 )
+	{
+		echo "<A HREF='" . ADMIN_DIR . "/ProductMaintenance.php?ID={$nProductID}' class='secondaryLinkButton'>Edit Product</A>";
 	}
 }
 
