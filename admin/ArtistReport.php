@@ -10,6 +10,7 @@ Date        Change
 2021-08-30	Updated for PHP 8
 2024-04-12	Added Expense and Profit
 2026-07-30	Migrated to new Datalayer Artist/Product/Revenue/Expense repositories
+2026-12-10	Expense total uses the product artist search
 *******************************************************************
 */	
 
@@ -196,7 +197,6 @@ if (isset($_POST["btnGenerate"]))
 						}
 						$nTotalArtistExpenseAmount = sumExpenseAmountByArtist(
 							$expenseRepo,
-							$productRepo,
 							$artist->id,
 							$expenseCriteria
 						);
@@ -494,22 +494,17 @@ function sumRevenueAmount(\Datalayer\RevenueRepository $revenueRepo, array $crit
 }
 
 /**
- * Sum expenses for products belonging to an artist (legacy Expense.nArtistID join).
- * TODO: ExpenseRepository has no artistId key; composed via Product lookup.
+ * Sum expenses whose product belongs to an artist.
  */
 function sumExpenseAmountByArtist(
 	\Datalayer\ExpenseRepository $expenseRepo,
-	\Datalayer\ProductRepository $productRepo,
 	int $artistId,
 	array $expenseCriteria = []
 ): float {
 	$total = 0.0;
-	$aProducts = $productRepo->find(['artistId' => $artistId]);
-	foreach ($aProducts as $product) {
-		$criteria = array_merge($expenseCriteria, ['productId' => $product->id]);
-		foreach ($expenseRepo->find($criteria) as $expense) {
-			$total += (float) ($expense->expenseAmount ?? 0);
-		}
+	$criteria = array_merge($expenseCriteria, ['artistId' => $artistId]);
+	foreach ($expenseRepo->find($criteria) as $expense) {
+		$total += (float) ($expense->expenseAmount ?? 0);
 	}
 	return $total;
 }

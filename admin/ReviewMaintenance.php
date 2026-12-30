@@ -11,6 +11,7 @@ Date        Change
 2017-09-06	Added Internal Review Flag
 2021-08-30	Updated for PHP 8
 2026-07-30	Migrated to new Datalayer Review repository
+2026-12-24	Added optional Product dropdown and search filter
 *******************************************************************
 */
 
@@ -308,6 +309,11 @@ include(ADMIN_INCLUDE_DIR . "/HTMLHead.php");
 									renderSongDropDown($_POST['selSong'] ?? '');
 									?>
 								</div>
+								<div class="col-xs-12">
+									<?php
+									renderReviewProductDropDown($_POST['selProduct'] ?? '');
+									?>
+								</div>
 								<div class="col-xs-12 col-sm-4">
 									RATING:
 									<select name="selRating" id="selRating">
@@ -405,6 +411,9 @@ include(ADMIN_INCLUDE_DIR . "/HTMLHead.php");
 		$songId = $_POST['selSong'] ?? null;
 		$review->songId = ($songId === '' || $songId === null) ? null : (int) $songId;
 
+		$productId = $_POST['selProduct'] ?? null;
+		$review->productId = ($productId === '' || $productId === null) ? null : (int) $productId;
+
 		$rating = $_POST['selRating'] ?? null;
 		$review->rating = ($rating !== '' && $rating !== null && is_numeric($rating)) ? (int) $rating : null;
 
@@ -474,6 +483,10 @@ include(ADMIN_INCLUDE_DIR . "/HTMLHead.php");
 			$criteria['songId'] = $review->songId;
 		}
 
+		if (!empty($review->productId)) {
+			$criteria['productId'] = $review->productId;
+		}
+
 		if (!empty($review->rating)) {
 			$criteria['rating'] = $review->rating;
 		}
@@ -509,6 +522,7 @@ include(ADMIN_INCLUDE_DIR . "/HTMLHead.php");
 			$_POST['selArtist'] = $review->artistId;
 			$_POST['selCD'] = $review->cdId;
 			$_POST['selSong'] = $review->songId;
+			$_POST['selProduct'] = $review->productId;
 			$_POST['selRating'] = $review->rating;
 			$_POST['chkInternalReviewUrl'] = $review->internalReviewUrl;
 			$_POST['chkPerformanceRelated'] = $review->performanceRelated;

@@ -22,6 +22,7 @@ Date        Change
 2024-05-09	Fixed error with Performance Dropdown
 2026-07-30	Migrated to new Datalayer Revenue repository
 2026-10-15	Revenue type ACTIVE modes; category checkbox active filter
+2026-12-10	Blank description is not a search filter
 *******************************************************************
 */
 error_reporting(E_ALL & ~E_NOTICE & ~E_WARNING);
@@ -446,7 +447,7 @@ include(ADMIN_INCLUDE_DIR . "/HTMLHead.php");
 
 						echo "<div class=\"row\">";
 						echo "	<div class='col-xs-12 col-sm-3'>Total</div>";
-						echo "	<div class='col-xs-12 col-sm-3'><span class='visible-xs'>Revenue:</span> \$ {$nRevenueAmountTotal}</div>";
+						echo "	<div class='col-xs-12 col-sm-3'><span class='visible-xs'>Revenue:</span> \$ " . number_format((float) $nRevenueAmountTotal, 2, '.', ',') . "</div>";
 						echo "	<div class='col-xs-12 col-sm-5'></div>";
 						echo "	<div class='col-xs-12 col-sm-1'><span class='visible-xs'>Quantity:</span>{$nQuantityTotal}</div>";
 						echo "</div>";
@@ -743,10 +744,15 @@ include(ADMIN_INCLUDE_DIR . "/HTMLHead.php");
 	{
 		$criteria = [
 			'id' => $revenue->id,
-			'description' => $revenue->description,
 			'fuzzyName' => true,
 			'includeProductInfo' => true,
 		];
+
+		// A saved blank description is stored as a single space. Do not treat that as a search term.
+		$description = trim((string) ($revenue->description ?? ''));
+		if ($description !== '') {
+			$criteria['description'] = $description;
+		}
 
 		if (!empty($revenue->revenueDate)) {
 			$criteria['revenueDate'] = $revenue->revenueDate;
