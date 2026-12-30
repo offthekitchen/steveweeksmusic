@@ -59,10 +59,10 @@ include (ADMIN_INCLUDE_DIR . "/HTMLHead.php");
 							?>
 						</div>
 						<div>
-							Admin version: 2.2
+							Admin version: 2.4
 						</div>
 						<div>
-							Datalayer version: 1.3
+							Datalayer version: 1.6
 						</div>
 					</div>
 				</div>
