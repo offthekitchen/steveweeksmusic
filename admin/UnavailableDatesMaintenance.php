@@ -11,6 +11,7 @@ Date        Change
 2016-12-29	Improved Responsivity for phone
 2019-11-05	Changed Datepickers to use common function
 2026-07-30	Migrated to new Datalayer UnavailableDate repository
+2026-12-30	Added Old Records search and confirmed Delete All for listed records
 *******************************************************************
 */
 
@@ -55,6 +56,20 @@ $sPageName = "Unavailable Dates Maintenance";
 <?php
 include(ADMIN_INCLUDE_DIR . "/HTMLHead.php");
 ?>
+<style type="text/css">
+	#deleteAllConfirmModal .modal-footer .formButton {
+		width: auto;
+		min-width: 80px;
+		padding-left: 10px;
+		padding-right: 10px;
+	}
+	@media only screen and (max-width: 550px) {
+		#deleteAllConfirmModal .modal-footer .formButton {
+			width: auto;
+			height: auto;
+		}
+	}
+</style>
 
 <body>
 
@@ -159,31 +174,35 @@ include(ADMIN_INCLUDE_DIR . "/HTMLHead.php");
 					}
 				}
 				// ************************
-				// *   DELETE ALL BOOKED  *
+				// *   DELETE ALL LISTED  *
 				// ************************
 				else if (isset($_POST["btnDeleteAll"])) {
 
-					$_POST['chkBooked'] = TRUE;
-
-					$aUnavailableDateRecords = $unavailableDateRepo->find(['bookedDate' => true]);
-
-					if (sizeof($aUnavailableDateRecords) < 1) {
-						$form->sMessage = "No Booked Unavailable Date records found to delete " . sizeof($aUnavailableDateRecords);
+					if (empty($_POST['chkBooked']) && empty($_POST['chkOldRecords'])) {
+						$form->sMessage = "Delete All is available only for Booked Date or Old Records searches.";
 						$form->nMessageType = MESSAGE_TYPE_WARNING;
 						$form->nFormMode = FORM_MODE_NEW;
 					} else {
-						$deleteCount = 0;
-						$failedCount = 0;
-						foreach ($aUnavailableDateRecords as $oUnavailableDateRecord) {
-							if (!empty($oUnavailableDateRecord->id) && $unavailableDateRepo->delete((int) $oUnavailableDateRecord->id)) {
-								$deleteCount++;
-							} else {
-								$failedCount++;
+						$aUnavailableDateRecords = searchUnavailableDateRecords($unavailableDateRepo);
+
+						if (sizeof($aUnavailableDateRecords) < 1) {
+							$form->sMessage = "No Unavailable Date records found to delete.";
+							$form->nMessageType = MESSAGE_TYPE_WARNING;
+							$form->nFormMode = FORM_MODE_NEW;
+						} else {
+							$deleteCount = 0;
+							$failedCount = 0;
+							foreach ($aUnavailableDateRecords as $oUnavailableDateRecord) {
+								if (!empty($oUnavailableDateRecord->id) && $unavailableDateRepo->delete((int) $oUnavailableDateRecord->id)) {
+									$deleteCount++;
+								} else {
+									$failedCount++;
+								}
 							}
+							$form->sMessage = "Deleted {$deleteCount} records.  {$failedCount} Failed.";
+							$form->nMessageType = MESSAGE_TYPE_INFO;
+							$form->nFormMode = FORM_MODE_NEW;
 						}
-						$form->sMessage = "Deleted {$deleteCount} records.  {$failedCount} Failed.";
-						$form->nMessageType = MESSAGE_TYPE_INFO;
-						$form->nFormMode = FORM_MODE_NEW;
 					}
 					clearFormFields($form);
 				}
@@ -211,20 +230,7 @@ include(ADMIN_INCLUDE_DIR . "/HTMLHead.php");
 				// **************
 				else if (isset($_POST["btnSearch"])) {
 
-					$searchBookedDate = null;
-					buildUnavailableDateObject($thisUnavailableDate, $searchBookedDate);
-
-					$criteria = [
-						'id' => $thisUnavailableDate->id,
-						'reason' => $thisUnavailableDate->reason,
-						'fuzzyReason' => true,
-						'unavailableDate' => $thisUnavailableDate->unavailableDate,
-					];
-					if ($searchBookedDate !== null) {
-						$criteria['bookedDate'] = $searchBookedDate;
-					}
-
-					$aUnavailableDateRecords = $unavailableDateRepo->find($criteria);
+					$aUnavailableDateRecords = searchUnavailableDateRecords($unavailableDateRepo);
 
 					if (sizeof($aUnavailableDateRecords) < 1) {
 						$form->sMessage = "No Unavailable Date records found matching search criteria";
@@ -352,13 +358,42 @@ include(ADMIN_INCLUDE_DIR . "/HTMLHead.php");
 							echo "</div>";
 						}
 						?>
+						<input type="hidden" name="txtReason" value="<?php echo htmlentities($_POST['txtReason'] ?? '', ENT_QUOTES); ?>" />
+						<input type="hidden" name="UnavailableStartDate" value="<?php echo htmlentities($_POST['UnavailableStartDate'] ?? '', ENT_QUOTES); ?>" />
+						<?php if (!empty($_POST['chkBooked'])) { ?>
+							<input type="hidden" name="chkBooked" value="booked" />
+						<?php } ?>
+						<?php if (!empty($_POST['chkOldRecords'])) { ?>
+							<input type="hidden" name="chkOldRecords" value="old" />
+						<?php } ?>
 						<div class="row" style="height: 20px;"></div>
 						<?php
-						if (!empty($_POST['chkBooked'])) {
+						if (!empty($_POST['chkBooked']) || !empty($_POST['chkOldRecords'])) {
+							$nDeleteAllCount = sizeof($aUnavailableDateRecords);
 							echo "<div class=\"row\">";
 							echo "<div class=\"col-xs-12\">";
-							echo "<input type=\"submit\" name=\"btnDeleteAll\" class=\"formButton\" value=\"DeleteAll\">";
+							echo "<input type=\"button\" class=\"formButton\" value=\"Delete All\" data-toggle=\"modal\" data-target=\"#deleteAllConfirmModal\">";
 							echo "</div>";
+							echo "</div>";
+						?>
+						<div class="modal fade" id="deleteAllConfirmModal" tabindex="-1" role="dialog" aria-labelledby="deleteAllConfirmModalLabel">
+							<div class="modal-dialog" role="document">
+								<div class="modal-content">
+									<div class="modal-header">
+										<button type="button" class="close" data-dismiss="modal" aria-label="Close"><span aria-hidden="true">&times;</span></button>
+										<h4 class="modal-title" id="deleteAllConfirmModalLabel">Confirm Delete</h4>
+									</div>
+									<div class="modal-body">
+										<p>This will delete <?php echo (int) $nDeleteAllCount; ?> records. Do you want to continue?</p>
+									</div>
+									<div class="modal-footer">
+										<button type="button" class="formButton" data-dismiss="modal">Cancel</button>
+										<input type="submit" name="btnDeleteAll" class="formButton" value="Delete Records" />
+									</div>
+								</div>
+							</div>
+						</div>
+						<?php
 						}
 						?>
 					</div>
@@ -397,6 +432,14 @@ include(ADMIN_INCLUDE_DIR . "/HTMLHead.php");
 							</div>
 							<div class="col-xs-11">
 								BOOKED DATE
+							</div>
+							<div class="col-xs-1">
+								<input type="checkbox" name="chkOldRecords" value="old" <?php if (!empty($_POST['chkOldRecords'])) {
+																							echo " checked ";
+																						} ?> />
+							</div>
+							<div class="col-xs-11">
+								OLD RECORDS
 							</div>
 						</div>
 					</div>
@@ -485,6 +528,64 @@ function getUnavailableDateRange(?string $startDate, ?string $endDate): array
 	}
 
 	return $dates;
+}
+
+
+/*
+ ********************************************************************************
+ * searchUnavailableDateRecords
+ *
+ * Runs the maintenance search, then keeps previous-year rows when Old Records
+ * is checked. Current year comes from the server date. Record year comes from
+ * UNAVAILABLE_DATES.UNAVAILABLE_DATE.
+ ********************************************************************************
+*/
+function searchUnavailableDateRecords(\Datalayer\UnavailableDateRepository $unavailableDateRepo): array
+{
+	$thisUnavailableDate = new \Datalayer\UnavailableDate();
+	$searchBookedDate = null;
+	buildUnavailableDateObject($thisUnavailableDate, $searchBookedDate);
+
+	$criteria = [
+		'id' => $thisUnavailableDate->id,
+		'reason' => $thisUnavailableDate->reason,
+		'fuzzyReason' => true,
+		'unavailableDate' => $thisUnavailableDate->unavailableDate,
+	];
+	if ($searchBookedDate !== null) {
+		$criteria['bookedDate'] = $searchBookedDate;
+	}
+
+	$aUnavailableDateRecords = $unavailableDateRepo->find($criteria);
+
+	if (!empty($_POST['chkOldRecords'])) {
+		$aUnavailableDateRecords = filterOldUnavailableDateRecords($aUnavailableDateRecords);
+	}
+
+	return $aUnavailableDateRecords;
+}
+
+
+/*
+ ********************************************************************************
+ * filterOldUnavailableDateRecords
+ *
+ * Keeps records whose UNAVAILABLE_DATE year is earlier than the server year.
+ ********************************************************************************
+*/
+function filterOldUnavailableDateRecords(array $aUnavailableDateRecords): array
+{
+	$nCurrentYear = (int) date('Y');
+	$aOldRecords = [];
+
+	foreach ($aUnavailableDateRecords as $oUnavailableDateRecord) {
+		$nRecordYear = (int) substr((string) ($oUnavailableDateRecord->unavailableDate ?? ''), 0, 4);
+		if ($nRecordYear > 0 && $nRecordYear < $nCurrentYear) {
+			$aOldRecords[] = $oUnavailableDateRecord;
+		}
+	}
+
+	return $aOldRecords;
 }
 
 
